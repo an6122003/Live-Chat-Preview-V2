@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamElements Chat Widget Preview</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ===== LEFT PANEL ===== */
+  .editor-panel {
+    width: 440px;
+    min-width: 440px;
+    background: #16162a;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .editor-tabs {
+    display: flex;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .editor-tab {
+    flex: 1;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .editor-tab:hover { color: rgba(255,255,255,0.7); }
+  .editor-tab.active {
+    color: #6bb6ff;
+    border-bottom-color: #6bb6ff;
+  }
+
+  .tab-content {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tab-content.active {
+    display: flex;
+  }
+
+  #css-input {
+    flex: 1;
+    width: 100%;
+    background: #1a1a30;
+    border: none;
+    color: #c8d6e5;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 16px 20px;
+    resize: none;
+    outline: none;
+    tab-size: 2;
+  }
+
+  #css-input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .editor-actions {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 8px;
+  }
+
+  .editor-actions button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+
+  .editor-actions button:hover { transform: translateY(-1px); }
+  .btn-apply { background: linear-gradient(135deg, #6bb6ff, #4a9eef); color: #fff; flex: 1; }
+  .btn-reset { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); }
+
+  /* Custom Message Tab */
+  .custom-msg-section {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .custom-msg-section label {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .custom-msg-section input,
+  .custom-msg-section textarea,
+  .custom-msg-section select {
+    width: 100%;
+    background: #1a1a30;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #e0e0e0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .custom-msg-section input:focus,
+  .custom-msg-section textarea:focus,
+  .custom-msg-section select:focus {
+    border-color: #6bb6ff;
+  }
+
+  .custom-msg-section textarea {
+    min-height: 80px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .custom-msg-section select option { background: #1a1a30; }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .field-row .field-group { flex: 1; }
+
+  .btn-send-custom {
+    background: linear-gradient(135deg, #ff4fb5, #e0389e);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    margin-top: 4px;
+  }
+
+  .btn-send-custom:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(255,79,181,0.4);
+  }
+
+  /* Templates */
+  .templates-section {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .template-card {
+    background: #1a1a30;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .template-card:hover {
+    border-color: rgba(107,182,255,0.4);
+    background: #1e1e38;
+    transform: translateY(-1px);
+  }
+
+  .template-card .tc-type {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .tc-chat .tc-type { background: rgba(107,182,255,0.15); color: #6bb6ff; }
+  .tc-member .tc-type { background: rgba(255,179,71,0.15); color: #ffb347; }
+  .tc-mod .tc-type { background: rgba(76,175,80,0.15); color: #4caf50; }
+  .tc-owner .tc-type { background: rgba(255,170,0,0.15); color: #ffaa00; }
+  .tc-superchat .tc-type { background: rgba(255,193,7,0.15); color: #ffc107; }
+  .tc-newmember .tc-type { background: rgba(76,175,80,0.15); color: #4caf50; }
+  .tc-gift .tc-type { background: rgba(171,71,188,0.15); color: #ab47bc; }
+  .tc-raid .tc-type { background: rgba(30,136,229,0.15); color: #1e88e5; }
+
+  .template-card .tc-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .template-card .tc-preview {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-top: 6px;
+  }
+
+  /* ===== RIGHT PANEL ===== */
+  .preview-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .preview-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #16162a;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preview-header h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: 18px;
+    color: #fff;
+  }
+
+  .preview-buttons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .preview-buttons button {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    color: #fff;
+  }
+
+  .preview-buttons button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  }
+
+  .pb-chat { background: #6bb6ff; }
+  .pb-member { background: #ffb347; }
+  .pb-mod { background: #4caf50; }
+  .pb-owner { background: #ffaa00; color: #333; }
+  .pb-sc { background: linear-gradient(135deg, #ffc107, #ff6f00); }
+  .pb-newmem { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+  .pb-gift { background: linear-gradient(135deg, #ab47bc, #7b1fa2); }
+  .pb-raid { background: linear-gradient(135deg, #1e88e5, #1565c0); }
+  .pb-clear { background: rgba(255,79,110,0.8); }
+
+  .preview-area {
+    flex: 1;
+    position: relative;
+    background: repeating-conic-gradient(#1c1c30 0% 25%, #18182c 0% 50%) 0 0 / 20px 20px;
+    overflow: hidden;
+  }
+
+  .preview-area iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .bg-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .bg-toggle select {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .custom-msg-section::-webkit-scrollbar,
+  .templates-section::-webkit-scrollbar { width: 4px; }
+  .custom-msg-section::-webkit-scrollbar-thumb,
+  .templates-section::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="editor-panel">
+  <div class="editor-tabs">
+    <div class="editor-tab active" onclick="switchTab('css')">📝 CSS</div>
+    <div class="editor-tab" onclick="switchTab('custom')">💬 Custom</div>
+    <div class="editor-tab" onclick="switchTab('templates')">📋 Templates</div>
+  </div>
+
+  <!-- CSS Tab -->
+  <div class="tab-content active" id="tab-css">
+    <textarea id="css-input" placeholder="Paste your CSS here..." spellcheck="false"></textarea>
+    <div class="editor-actions">
+      <button class="btn-apply" onclick="applyCSS()">▶ Apply CSS</button>
+      <button class="btn-reset" onclick="resetCSS()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Custom Message Tab -->
+  <div class="tab-content" id="tab-custom">
+    <div class="custom-msg-section">
+      <div class="field-group">
+        <label>Type</label>
+        <select id="custom-type" onchange="onTypeChange()">
+          <option value="chat">💬 Regular Chat</option>
+          <option value="member">⭐ Member Chat</option>
+          <option value="mod">🛡️ Mod Chat</option>
+          <option value="owner">👑 Owner Chat</option>
+          <option value="superchat">💎 Super Chat</option>
+          <option value="newmember">🎉 New Member</option>
+          <option value="gift">🎁 Gift Membership</option>
+          <option value="raid">⚔️ Raid</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Username</label>
+        <input type="text" id="custom-username" placeholder="e.g. CatLover99" value="CatLover99">
+      </div>
+
+      <div class="field-group">
+        <label>Message</label>
+        <textarea id="custom-text" placeholder="Type your message here...">Hello everyone! 👋</textarea>
+      </div>
+
+      <div class="field-group" id="amount-group" style="display:none;">
+        <label>Amount</label>
+        <div class="field-row">
+          <input type="text" id="custom-currency" placeholder="USD" value="USD" style="max-width:80px;">
+          <input type="text" id="custom-amount" placeholder="10.00" value="$10.00">
+        </div>
+      </div>
+
+      <div class="field-group" id="months-group" style="display:none;">
+        <label>Months</label>
+        <input type="number" id="custom-months" placeholder="1" value="1" min="0">
+      </div>
+
+      <div class="field-group" id="gift-count-group" style="display:none;">
+        <label>Gift Count</label>
+        <input type="number" id="custom-gift-count" placeholder="1" value="5" min="1">
+      </div>
+
+      <div class="field-group" id="viewers-group" style="display:none;">
+        <label>Viewers</label>
+        <input type="number" id="custom-viewers" placeholder="100" value="250" min="1">
+      </div>
+
+      <div class="field-group">
+        <label>Avatar URL (optional)</label>
+        <input type="text" id="custom-avatar" placeholder="https://..." value="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix">
+      </div>
+
+      <button class="btn-send-custom" onclick="sendCustom()">Send Message ➜</button>
+    </div>
+  </div>
+
+  <!-- Templates Tab -->
+  <div class="tab-content" id="tab-templates">
+    <div class="templates-section">
+
+      <div class="section-title">🔤 Short Messages</div>
+
+      <div class="template-card tc-chat" onclick="sendTemplate('chat','PixelHero','Hi! 👋')">
+        <div class="tc-type">Chat</div>
+        <div class="tc-name">PixelHero</div>
+        <div class="tc-preview">Hi! 👋</div>
+      </div>
+
+      <div class="template-card tc-chat" onclick="sendTemplate('chat','StarDust','GG 🔥')">
+        <div class="tc-type">Chat</div>
+        <div class="tc-name">StarDust</div>
+        <div class="tc-preview">GG 🔥</div>
+      </div>
+
+      <div class="template-card tc-member" onclick="sendTemplate('member','MoonVibes','Love this stream! ⭐✨')">
+        <div class="tc-type">Member</div>
+        <div class="tc-name">MoonVibes</div>
+        <div class="tc-preview">Love this stream! ⭐✨</div>
+      </div>
+
+      <div class="section-title">📝 Medium Messages</div>
+
+      <div class="template-card tc-chat" onclick="sendTemplate('chat','CozyGamer','This is my first time watching your stream and I love it so much! Will definitely come back!')">
+        <div class="tc-type">Chat</div>
+        <div class="tc-name">CozyGamer</div>
+        <div class="tc-preview">This is my first time watching your stream and I love it so much! Will definitely come back!</div>
+      </div>
+
+      <div class="template-card tc-mod" onclick="sendTemplate('mod','NightOwl_','Hey everyone, please remember to follow the chat rules! Be kind to each other 🛡️')">
+        <div class="tc-type">Mod</div>
+        <div class="tc-name">NightOwl_</div>
+        <div class="tc-preview">Hey everyone, please remember to follow the chat rules! Be kind to each other 🛡️</div>
+      </div>
+
+      <div class="template-card tc-member" onclick="sendTemplate('member','AquaDreams','Been a member for 6 months now! This community is the best thing ever, you all are amazing 💙')">
+        <div class="tc-type">Member</div>
+        <div class="tc-name">AquaDreams</div>
+        <div class="tc-preview">Been a member for 6 months now! This community is the best thing ever, you all are amazing 💙</div>
+      </div>
+
+      <div class="section-title">📖 Long Messages</div>
+
+      <div class="template-card tc-chat" onclick="sendTemplate('chat','ChillWave','I just wanted to say that I have been watching your streams for the past 3 months and every single one has been amazing. You always make my day better, thank you so much for doing what you do! Keep it up! 🎉❤️🔥')">
+        <div class="tc-type">Chat</div>
+        <div class="tc-name">ChillWave</div>
+        <div class="tc-preview">I just wanted to say that I have been watching your streams for the past 3 months and every single one has been amazing. You always make my day better...</div>
+      </div>
+
+      <div class="template-card tc-chat" onclick="sendTemplate('chat','SunnyDay','Chào mọi người! Mình là người mới đến kênh này. Mình thấy streamer rất vui tính và nội dung rất hay. Mình sẽ theo dõi kênh từ bây giờ! Chúc streamer luôn khỏe mạnh và stream thật nhiều nhé! 🇻🇳💕')">
+        <div class="tc-type">Chat 🇻🇳</div>
+        <div class="tc-name">SunnyDay</div>
+        <div class="tc-preview">Chào mọi người! Mình là người mới đến kênh này. Mình thấy streamer rất vui tính và nội dung rất hay...</div>
+      </div>
+
+      <div class="template-card tc-member" onclick="sendTemplate('member','TinyPanda','I have been supporting this channel since the very beginning when there were only 10 viewers. Now look at how far we have come! This community has grown so much and I am so proud of everyone here. Here is to many more years of amazing content! 🐼🎊🥳💖')">
+        <div class="tc-type">Member</div>
+        <div class="tc-name">TinyPanda</div>
+        <div class="tc-preview">I have been supporting this channel since the very beginning when there were only 10 viewers. Now look at how far we have come!...</div>
+      </div>
+
+      <div class="template-card tc-owner" onclick="sendTemplate('owner','StreamerName','Welcome everyone to today\'s stream! We have a lot of fun stuff planned for today so make sure you stick around. Don\'t forget to like and subscribe if you enjoy the content! Let\'s have a great time together! 🎮✨🎉')">
+        <div class="tc-type">Owner</div>
+        <div class="tc-name">StreamerName</div>
+        <div class="tc-preview">Welcome everyone to today's stream! We have a lot of fun stuff planned for today so make sure you stick around...</div>
+      </div>
+
+      <div class="section-title">💎 Super Chats</div>
+
+      <div class="template-card tc-superchat" onclick="sendTemplateSC('StreamFan42','Keep up the amazing work!','USD','$5.00')">
+        <div class="tc-type">SC $5</div>
+        <div class="tc-name">StreamFan42</div>
+        <div class="tc-preview">Keep up the amazing work!</div>
+      </div>
+
+      <div class="template-card tc-superchat" onclick="sendTemplateSC('BigSpender','This stream has made my entire week! You deserve every bit of support. Thank you for being such an amazing creator and person! Never stop being you! 💎🌟','USD','$50.00')">
+        <div class="tc-type">SC $50</div>
+        <div class="tc-name">BigSpender</div>
+        <div class="tc-preview">This stream has made my entire week! You deserve every bit of support...</div>
+      </div>
+
+      <div class="template-card tc-superchat" onclick="sendTemplateSC('VIPfan','Anh ơi stream hay quá! Em ủng hộ anh nha, chúc kênh ngày càng phát triển! 🇻🇳🔥💰','VND','₫500,000')">
+        <div class="tc-type">SC ₫500k</div>
+        <div class="tc-name">VIPfan</div>
+        <div class="tc-preview">Anh ơi stream hay quá! Em ủng hộ anh nha, chúc kênh ngày càng phát triển!</div>
+      </div>
+
+      <div class="template-card tc-superchat" onclick="sendTemplateSC('WhaleFan','I just discovered your channel yesterday and I already know this is going to be my favorite streamer. Here is a little something to show my support. You are incredibly talented and your personality is so genuine. Can not wait to see where this channel goes! 🐋💎🌟🔥','USD','$100.00')">
+        <div class="tc-type">SC $100</div>
+        <div class="tc-name">WhaleFan</div>
+        <div class="tc-preview">I just discovered your channel yesterday and I already know this is going to be my favorite streamer...</div>
+      </div>
+
+      <div class="section-title">🎉 Events</div>
+
+      <div class="template-card tc-newmember" onclick="sendTemplateEvent('newmember','HappyCat','Just became a member!')">
+        <div class="tc-type">New Member</div>
+        <div class="tc-name">HappyCat</div>
+        <div class="tc-preview">Just became a member!</div>
+      </div>
+
+      <div class="template-card tc-newmember" onclick="sendTemplateEvent('newmember','LoyalFan','Membered for 12 months!')">
+        <div class="tc-type">12 Month Member</div>
+        <div class="tc-name">LoyalFan</div>
+        <div class="tc-preview">Membered for 12 months!</div>
+      </div>
+
+      <div class="template-card tc-gift" onclick="sendTemplateEvent('gift','GenerousKing','Gifted 25 memberships!')">
+        <div class="tc-type">Gift x25</div>
+        <div class="tc-name">GenerousKing</div>
+        <div class="tc-preview">Gifted 25 memberships!</div>
+      </div>
+
+      <div class="template-card tc-gift" onclick="sendTemplateEvent('gift','KindSoul','Gifted a membership to TinyPanda!')">
+        <div class="tc-type">Gift x1</div>
+        <div class="tc-name">KindSoul</div>
+        <div class="tc-preview">Gifted a membership to TinyPanda!</div>
+      </div>
+
+      <div class="template-card tc-raid" onclick="sendTemplateEvent('raid','BigStreamer','Raided with 1500 viewers!')">
+        <div class="tc-type">Raid</div>
+        <div class="tc-name">BigStreamer</div>
+        <div class="tc-preview">Raided with 1500 viewers!</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="preview-panel">
+  <div class="preview-header">
+    <h2>Preview</h2>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <div class="bg-toggle">
+        BG:
+        <select id="bg-select" onchange="changeBG()">
+          <option value="checker">Transparent</option>
+          <option value="#0f0f1a">Dark</option>
+          <option value="#ffffff">White</option>
+          <option value="#18a832">Green Screen</option>
+        </select>
+      </div>
+      <div class="preview-buttons">
+        <button class="pb-chat" onclick="send('chat')">💬 Chat</button>
+        <button class="pb-member" onclick="send('member')">⭐ Member</button>
+        <button class="pb-mod" onclick="send('mod')">🛡️ Mod</button>
+        <button class="pb-owner" onclick="send('owner')">👑 Owner</button>
+        <button class="pb-sc" onclick="send('superchat')">💎 SC</button>
+        <button class="pb-newmem" onclick="send('newmember')">🎉 New</button>
+        <button class="pb-gift" onclick="send('gift')">🎁 Gift</button>
+        <button class="pb-raid" onclick="send('raid')">⚔️ Raid</button>
+        <button class="pb-clear" onclick="send('clear')">🗑️</button>
+      </div>
+    </div>
+  </div>
+  <div class="preview-area" id="preview-area">
+    <iframe id="preview-frame"></iframe>
+  </div>
+</div>
+
+<script>
+// ===== DEFAULT CSS =====
+const defaultCSS = `/* ===== FONT ===== */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap');
+* { font-family: 'Baloo 2', cursive; }
+body { background: transparent !important; overflow: hidden; }
+
+.main-container {
+  position: fixed; bottom: 0; left: 0; width: 100%;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  height: 100vh; overflow-y: auto; overflow-x: hidden;
+  padding: 10px; box-sizing: border-box;
+}
+.main-container::-webkit-scrollbar { width: 0px; }
+
+.message {
+  position: relative; margin-bottom: 36px;
+  animation: slideIn 0.45s cubic-bezier(.2,.8,.2,1) forwards; opacity: 0;
+}
+
+.message-content::before {
+  content: ""; position: absolute; top: 6px; left: 6px;
+  width: 100%; height: 100%; background: #79c2ff;
+  border-radius: 26px; z-index: -2;
+}
+
+.message-content {
+  position: relative; background: #ffffff;
+  padding: 24px 28px; border-radius: 26px; max-width: 500px;
+  border: 4px solid #6bb6ff; box-shadow: 0 0 10px rgba(107,182,255,0.6);
+}
+
+.name {
+  position: absolute; top: -20px; left: 24px;
+  background: #ffffff; color: #ff4fb5;
+  padding: 6px 22px; border-radius: 20px;
+  font-size: 20px; font-weight: 700; text-align: center; min-width: 100px;
+  border: 3px solid #ff4fb5;
+  box-shadow: 0 0 4px rgba(255,79,181,0.6), 0 0 8px rgba(255,79,181,0.4);
+  text-shadow: 0 0 3px rgba(255,79,181,0.7);
+}
+.name::before { display: none; }
+
+.text {
+  color: #1a5fb0; font-size: 28px; font-weight: 700;
+  margin-top: 14px; line-height: 1.4;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.05);
+}
+
+.message-content::after {
+  content: ""; position: absolute; bottom: -10px; right: -2px;
+  width: 40px; height: 30px;
+  background: url("https://i.postimg.cc/1tcphwFZ/Untitled-1.png") no-repeat;
+  background-size: 100%; transform: rotate(-5deg); opacity: 0.95;
+}
+
+.avatar {
+  display: block !important; width: 40px; height: 40px;
+  border-radius: 50%; border: 3px solid #6bb6ff;
+  position: absolute; top: -20px; right: 20px; object-fit: cover;
+}
+.avatar[src=""] { display: none !important; }
+
+.emoji { display: inline-block; width: 28px; height: 28px; vertical-align: middle; margin: 0 2px; }
+
+.message.owner .name { color: #ffaa00; border-color: #ffaa00; text-shadow: 0 0 3px rgba(255,170,0,0.7); box-shadow: 0 0 4px rgba(255,170,0,0.6), 0 0 8px rgba(255,170,0,0.4); }
+.message.mod .name { color: #4caf50; border-color: #4caf50; text-shadow: 0 0 3px rgba(76,175,80,0.7); box-shadow: 0 0 4px rgba(76,175,80,0.6), 0 0 8px rgba(76,175,80,0.4); }
+
+.message.member .message-content { border-color: #ffb347; box-shadow: 0 0 8px rgba(255,179,71,0.5); }
+.message.member .message-content::before { background: #ffb347; }
+.message.member .name { color: #ff8c00; border-color: #ff8c00; text-shadow: 0 0 3px rgba(255,140,0,0.7); box-shadow: 0 0 4px rgba(255,140,0,0.6), 0 0 8px rgba(255,140,0,0.4); }
+
+.message.superchat .message-content { background: linear-gradient(135deg, #fff8e1, #fff3c4); border-color: #ffc107; box-shadow: 0 0 12px rgba(255,193,7,0.6), 0 0 20px rgba(255,193,7,0.3); }
+.message.superchat .message-content::before { background: #ffc107; }
+.message.superchat .name { color: #ff6f00; border-color: #ff6f00; text-shadow: 0 0 4px rgba(255,111,0,0.8); box-shadow: 0 0 6px rgba(255,111,0,0.6), 0 0 10px rgba(255,111,0,0.4); }
+.message.superchat .text { color: #e65100; }
+.superchat-amount { position: absolute; top: -20px; right: 20px; background: #ffc107; color: #fff; padding: 5px 16px; border-radius: 16px; font-size: 16px; font-weight: 700; border: 3px solid #ff6f00; text-shadow: 0 0 3px rgba(255,111,0,0.5); box-shadow: 0 0 6px rgba(255,193,7,0.6); }
+
+.message.new-member .message-content { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-color: #4caf50; box-shadow: 0 0 12px rgba(76,175,80,0.6), 0 0 20px rgba(76,175,80,0.3); }
+.message.new-member .message-content::before { background: #4caf50; }
+.message.new-member .name { color: #2e7d32; border-color: #2e7d32; text-shadow: 0 0 4px rgba(46,125,50,0.8); box-shadow: 0 0 6px rgba(46,125,50,0.6), 0 0 10px rgba(46,125,50,0.4); }
+.message.new-member .text { color: #1b5e20; }
+
+.message.gift-member .message-content { background: linear-gradient(135deg, #f3e5f5, #e1bee7); border-color: #ab47bc; box-shadow: 0 0 12px rgba(171,71,188,0.6), 0 0 20px rgba(171,71,188,0.3); }
+.message.gift-member .message-content::before { background: #ab47bc; }
+.message.gift-member .name { color: #7b1fa2; border-color: #7b1fa2; text-shadow: 0 0 4px rgba(123,31,162,0.8); box-shadow: 0 0 6px rgba(123,31,162,0.6), 0 0 10px rgba(123,31,162,0.4); }
+.message.gift-member .text { color: #6a1b9a; }
+
+.message.raid .message-content { background: linear-gradient(135deg, #e3f2fd, #bbdefb); border-color: #1e88e5; box-shadow: 0 0 12px rgba(30,136,229,0.6), 0 0 20px rgba(30,136,229,0.3); }
+.message.raid .message-content::before { background: #1e88e5; }
+.message.raid .name { color: #1565c0; border-color: #1565c0; text-shadow: 0 0 4px rgba(21,101,192,0.8); box-shadow: 0 0 6px rgba(21,101,192,0.6), 0 0 10px rgba(21,101,192,0.4); }
+.message.raid .text { color: #0d47a1; }
+
+.message.superchat, .message.new-member, .message.gift-member, .message.raid {
+  animation: slideIn 0.45s cubic-bezier(.2,.8,.2,1) forwards, specialGlow 1.5s ease-in-out 0.5s 2;
+}
+@keyframes specialGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes slideIn { from { transform: translate(30px, 30px); opacity: 0; } to { transform: translate(0,0); opacity: 1; } }
+::-webkit-scrollbar { width: 0px; }`;
+
+// ===== DATA =====
+const usernames = ["CatLover99","StreamFan42","NightOwl_","PixelHero","MoonVibes","CozyGamer","StarDust","ChillWave"];
+const avatars = [
+  "https://api.dicebear.com/7.x/adventurer/svg?seed=Felix",
+  "https://api.dicebear.com/7.x/adventurer/svg?seed=Luna",
+  "https://api.dicebear.com/7.x/adventurer/svg?seed=Milo",
+  "https://api.dicebear.com/7.x/adventurer/svg?seed=Bella",
+  "https://api.dicebear.com/7.x/adventurer/svg?seed=Coco"
+];
+const shortMsgs = ["Hello! 👋","GG 🔥","Lol 😂","Nice!","Let's go!","Love it ✨"];
+const scMsgs = ["Keep it up!","Amazing! 🔥","You're the best!"];
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+let msgCount = 0;
+
+const badgeMap = { chat:'', member:'⭐ ', mod:'🛡️ ', owner:'👑 ', superchat:'💎 ', newmember:'🎉 ', gift:'🎁 ', raid:'⚔️ ' };
+const classMap = { chat:'', member:' member', mod:' mod', owner:' owner', superchat:' superchat', newmember:' new-member', gift:' gift-member', raid:' raid' };
+
+function buildHTML(type, username, text, avatar, extra) {
+  extra = extra || {};
+  const id = 'msg-' + (msgCount++);
+  const badge = badgeMap[type] || '';
+  const cls = classMap[type] || '';
+  const av = avatar || rand(avatars);
+
+  let amountBadge = '';
+  if (type === 'superchat' && extra.currency && extra.amount) {
+    amountBadge = '<div class="superchat-amount">' + extra.currency + ' ' + extra.amount + '</div>';
+  }
+
+  const showAvatar = ['chat','member','mod','owner'].includes(type);
+  const avatarHTML = showAvatar ? '<img class="avatar" src="' + av + '" alt="">' : '';
+
+  return '<div class="message' + cls + '" data-id="' + id + '">\n  <div class="message-content">\n    ' + amountBadge + '\n    ' + avatarHTML + '\n    <div class="name">' + badge + username + '</div>\n    <div class="text">' + text + '</div>\n  </div>\n</div>';
+}
+
+function addToPreview(html) {
+  var frame = document.getElementById('preview-frame');
+  var doc = frame.contentDocument || frame.contentWindow.document;
+  var container = doc.querySelector('.main-container');
+  if (!container) return;
+  container.insertAdjacentHTML('beforeend', html);
+  container.scrollTop = container.scrollHeight;
+  var msgs = container.querySelectorAll('.message');
+  if (msgs.length > 15) msgs[0].remove();
+}
+
+// Quick buttons
+function send(type) {
+  var frame = document.getElementById('preview-frame');
+  var doc = frame.contentDocument || frame.contentWindow.document;
+  var container = doc.querySelector('.main-container');
+  if (!container) return;
+  if (type === 'clear') { container.innerHTML = ''; return; }
+
+  var u = rand(usernames), t = rand(shortMsgs), html = '';
+  if (type === 'superchat') html = buildHTML('superchat', u, rand(scMsgs), null, {currency:'USD', amount:'$10.00'});
+  else if (type === 'newmember') html = buildHTML('newmember', u, 'Just became a member!');
+  else if (type === 'gift') html = buildHTML('gift', u, 'Gifted 5 memberships!');
+  else if (type === 'raid') html = buildHTML('raid', u, 'Raided with 250 viewers!');
+  else html = buildHTML(type, u, t);
+  addToPreview(html);
+}
+
+// Custom message
+function sendCustom() {
+  var type = document.getElementById('custom-type').value;
+  var username = document.getElementById('custom-username').value || 'Anonymous';
+  var text = document.getElementById('custom-text').value || 'Hello!';
+  var avatar = document.getElementById('custom-avatar').value || '';
+  var extra = {};
+
+  if (type === 'superchat') {
+    extra.currency = document.getElementById('custom-currency').value || 'USD';
+    extra.amount = document.getElementById('custom-amount').value || '$10.00';
+  }
+  if (type === 'newmember') {
+    var months = document.getElementById('custom-months').value || 0;
+    if (months > 1) text = text || ('Membered for ' + months + ' months!');
+    else if (!text || text === 'Hello everyone! 👋') text = 'Just became a member!';
+  }
+  if (type === 'raid') {
+    var viewers = document.getElementById('custom-viewers').value || 100;
+    if (!text || text === 'Hello everyone! 👋') text = 'Raided with ' + viewers + ' viewers!';
+  }
+  if (type === 'gift') {
+    var count = document.getElementById('custom-gift-count').value || 1;
+    if (!text || text === 'Hello everyone! 👋') text = 'Gifted ' + count + ' membership' + (count > 1 ? 's' : '') + '!';
+  }
+
+  addToPreview(buildHTML(type, username, text, avatar, extra));
+}
+
+// Templates
+function sendTemplate(type, username, text) {
+  addToPreview(buildHTML(type, username, text, rand(avatars)));
+}
+function sendTemplateSC(username, text, currency, amount) {
+  addToPreview(buildHTML('superchat', username, text, null, {currency: currency, amount: amount}));
+}
+function sendTemplateEvent(type, username, text) {
+  addToPreview(buildHTML(type, username, text));
+}
+
+function onTypeChange() {
+  var type = document.getElementById('custom-type').value;
+  document.getElementById('amount-group').style.display = type === 'superchat' ? '' : 'none';
+  document.getElementById('months-group').style.display = type === 'newmember' ? '' : 'none';
+  document.getElementById('gift-count-group').style.display = type === 'gift' ? '' : 'none';
+  document.getElementById('viewers-group').style.display = type === 'raid' ? '' : 'none';
+}
+
+function switchTab(tab) {
+  var tabs = ['css','custom','templates'];
+  document.querySelectorAll('.editor-tab').forEach(function(t, i) { t.classList.toggle('active', tabs[i] === tab); });
+  document.querySelectorAll('.tab-content').forEach(function(c, i) { c.classList.toggle('active', tabs[i] === tab); });
+}
+
+function buildIframe(css) {
+  var frame = document.getElementById('preview-frame');
+  var doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><style>' + css + '<\/style></head><body><div class="main-container"></div></body></html>');
+  doc.close();
+}
+
+function applyCSS() { buildIframe(document.getElementById('css-input').value); }
+function resetCSS() { document.getElementById('css-input').value = defaultCSS; buildIframe(defaultCSS); }
+
+function changeBG() {
+  var val = document.getElementById('bg-select').value;
+  var area = document.getElementById('preview-area');
+  area.style.background = val === 'checker' ? 'repeating-conic-gradient(#1c1c30 0% 25%, #18182c 0% 50%) 0 0 / 20px 20px' : val;
+}
+
+// Init
+document.getElementById('css-input').value = defaultCSS;
+window.addEventListener('load', function() {
+  buildIframe(defaultCSS);
+  setTimeout(function(){ sendTemplate('chat','PixelHero','Hello! 👋'); }, 300);
+  setTimeout(function(){ sendTemplate('member','MoonVibes','This stream is amazing, been watching for hours! ⭐✨'); }, 800);
+  setTimeout(function(){ sendTemplate('mod','NightOwl_','Welcome everyone! Remember to follow chat rules 🛡️'); }, 1300);
+  setTimeout(function(){ sendTemplateSC('StreamFan42','You are the best streamer! Keep up the great work! 🔥💎','USD','$50.00'); }, 1800);
+  setTimeout(function(){ sendTemplate('chat','ChillWave','I just wanted to say that I have been watching your streams for the past 3 months and every single one has been amazing. Thank you so much! ❤️🔥'); }, 2300);
+  setTimeout(function(){ sendTemplateEvent('newmember','HappyCat','Just became a member!'); }, 2800);
+});
+
+document.getElementById('css-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    var s = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0, s) + '  ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = s + 2;
+  }
+});
+</script>
+</body>
+</html>
